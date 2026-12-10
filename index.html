@@ -63,6 +63,9 @@ select{min-height:44px;font:16px "Source Sans 3",sans-serif;border:2px solid var
 .ibtn:disabled{opacity:.45;cursor:default}
 .say{display:flex;gap:8px;align-items:center;margin-top:12px}
 .say input{flex:1;min-height:48px;font:16px "Source Sans 3",sans-serif;border:2px solid var(--line);border-radius:24px;padding:8px 16px;background:var(--bg);color:var(--ink)}
+.keyp{margin-top:12px;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:15px}
+.keyp summary{cursor:pointer;font-weight:700;min-height:28px}
+.keyp p{margin:8px 0}
 .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pill{min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--line);background:none;color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
 .pill:hover,.ibtn:hover:not(:disabled){border-color:var(--bluef)}
@@ -169,6 +172,10 @@ footer p{margin:0 0 .4em}
 <button class="ibtn go" id="send" type="submit" title="Send"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span class="sr">Send</span></button>
 </form>
 <div class="row2"><button class="pill" id="fbk" type="button">Get feedback</button><button class="pill" id="new" type="button">New conversation</button></div>
+<details class="keyp" id="keyp" hidden><summary>AI settings</summary>
+<p>On this website the AI partner needs an Anthropic API key. It is saved only in this browser and sent only to Anthropic. Get one at console.anthropic.com. Every message is paid from this key.</p>
+<div class="say"><input id="key" type="password" placeholder="sk-ant-…" aria-label="Anthropic API key" autocomplete="off"><button class="pill" id="ksave" type="button">Save</button><button class="pill" id="kdel" type="button">Remove</button></div>
+<p class="note" id="kstat"></p></details>
 <p class="note" id="cnote">AI can make mistakes in its corrections: check them with your teacher.</p>
 </div>
 <figure class="photo"><img src="img/practice-2.jpg" alt="A student practising speaking with AI at a laptop with a microphone"><figcaption>Trial workplace, author's photo</figcaption></figure>
@@ -406,12 +413,46 @@ const msgs=$('msgs'),txt=$('txt'),topic=$('topic'),level=$('level'),speed=$('spe
 topic.innerHTML=T.map((t,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+t.name+'</option>').join('');
 let hist=[],busy=false,ai=null,tts=null,dict=null,listening=false,base='',sendAfter=false,ctrl=null;
 const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-const sp=use('sample');
+const EC_CONFIG={proxyUrl:''};
+const inClaude=!!(window.claude&&window.claude.use);
+const KEY='ec-anthropic-key';
+const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+let sdkP=null;
+const webAI=()=>async(input,o={})=>{
+const proxy=EC_CONFIG.proxyUrl.trim(),key=getKey();
+if(!proxy&&!key)throw {code:'need_key'};
+sdkP=sdkP||import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.14.0/+esm');
+const Anthropic=(await sdkP).default;
+const client=new Anthropic({apiKey:proxy?'via-proxy':key,baseURL:proxy||undefined,dangerouslyAllowBrowser:true,maxRetries:1});
+const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+try{const st=client.beta.messages.stream({model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',messages},{signal:o.signal});
+st.on('text',(d,snap)=>{o.onText&&o.onText({text:snap})});
+const m=await st.finalMessage();
+if(m.stop_reason==='refusal')throw {code:'refusal'};
+return {text:m.content.filter(b=>b.type==='text').map(b=>b.text).join('')}}
+catch(e){if(e&&e.code)throw e;if(e instanceof Anthropic.APIUserAbortError){const a=new Error('aborted');a.name='AbortError';throw a}
+throw {code:e instanceof Anthropic.AuthenticationError||e instanceof Anthropic.PermissionDeniedError?'bad_key':e instanceof Anthropic.RateLimitError?'rate_limited':e instanceof Anthropic.APIConnectionError?'offline':'error'}}};
+const webDict=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+const cb={p:[],f:[],s:[]};let rec=null;const emit=(k,v)=>cb[k].forEach(f=>f(v));
+return {onPartial:f=>cb.p.push(f),onFinal:f=>cb.f.push(f),onState:f=>cb.s.push(f),
+start:()=>new Promise((res,rej)=>{rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;
+rec.onstart=()=>{emit('s',{state:'listening'});res()};
+rec.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)emit('f',{text:r[0].transcript.trim()});else im+=r[0].transcript}emit('p',{text:im.trim()})};
+rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'})};
+rec.onend=()=>{rec=null;emit('s',{state:'idle'})};
+try{rec.start()}catch(e){rej(e)}}),
+stop:()=>new Promise(r=>{if(!rec)return r();const old=rec.onend;rec.onend=()=>{old&&old();r()};rec.stop()})}};
+const sp=inClaude?use('sample'):Promise.resolve(webAI());
+const keyp=$('keyp'),kin=$('key'),kst=$('kstat');
+const kshow=()=>{const k=getKey();kst.textContent=k?'Key saved in this browser (ends in '+k.slice(-4)+').':'No key saved yet.';if(!k)keyp.open=true};
+if(!inClaude&&!EC_CONFIG.proxyUrl.trim()){keyp.hidden=false;kshow()}
+$('ksave').addEventListener('click',()=>{const v=kin.value.trim();if(!v)return;try{localStorage.setItem(KEY,v);kin.value='';kshow();keyp.open=false}catch(e){kst.textContent='This browser cannot save the key.'}});
+$('kdel').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}kshow()});
 const webTts=()=>{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return null;
 const pick=()=>{const v=ss.getVoices().filter(x=>/^en[-_]/i.test(x.lang));return v.find(x=>/en[-_](GB|US)/i.test(x.lang))||v[0]||null};
 return {web:true,speak:(text,o)=>new Promise((res,rej)=>{try{ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';const v=pick();if(v)u.voice=v;u.rate=(o&&o.rate)||1;u.onend=res;u.onerror=e=>rej({code:e.error||'error'});ss.speak(u)}catch(e){rej(e)}}),stop:()=>{try{ss.cancel()}catch(e){}}}};
-use('tts').then(t=>{tts=t||webTts();if(!tts)voice.hidden=true});
-use('dictation').then(d=>{dict=d;if(!d){cnote.textContent='To speak on a phone: tap the text box, then the microphone key on your keyboard (switch the keyboard to English first). AI can make mistakes in its corrections: check them with your teacher.';txt.placeholder='Speak with the keyboard mic or type…';return}
+(inClaude?use('tts'):Promise.resolve(null)).then(t=>{tts=t||webTts();if(!tts)voice.hidden=true});
+(inClaude?use('dictation'):Promise.resolve(webDict())).then(d=>{dict=d;if(!d){cnote.textContent='To speak on a phone: tap the text box, then the microphone key on your keyboard (switch the keyboard to English first). AI can make mistakes in its corrections: check them with your teacher.';txt.placeholder='Speak with the keyboard mic or type…';return}
 mic.hidden=false;
 d.onPartial(({text})=>{txt.value=(base+' '+text).trim()});
 d.onFinal(({text})=>{base=(base+' '+text).trim();txt.value=base});
@@ -422,7 +463,7 @@ const listenBtn=(d,text)=>{const b=document.createElement('button');b.type='butt
 const say=(text,force)=>{if(!tts||(!force&&voice.getAttribute('aria-pressed')!=='true'))return;tts.speak(text,{rate:+speed.value}).catch(e=>{if(e&&e.code==='not_granted'){voice.hidden=true;tts=null}})};
 const reset=()=>{if(ctrl)ctrl.abort();tts&&tts.stop();msgs.innerHTML='';const t=cur();hist=[{role:'assistant',content:t.hi}];listenBtn(bubble('ai',t.role+' (AI)',t.hi),t.hi);txt.value='';base=''};
 const rules=()=>{const t=cur(),l=level.value;return 'You are a speaking partner for a school student in the English Corner, a quiet place at school where students practise spoken English with AI.\nScenario: '+t.desc+'.\nYour role: '+t.role+'.\nThe student’s English level is '+l+' (CEFR). Use vocabulary and grammar suitable for '+l+(l<'B1'?': very short, simple sentences and common words.':'.')+'\nRules:\n- Reply in English only, like spoken conversation: 1 to 3 short sentences, no lists, no markdown, no emoji.\n- Stay in your role and the scenario. Keep the conversation going with one question at a time.\n- If the student asks what a word means, or writes in Russian or Kazakh, explain simply in English and continue.\n- The student’s messages may come from speech recognition, so ignore punctuation, capital letters and small recognition slips.\n- If the student’s last message has a clear grammar or vocabulary mistake, add one last line that starts with \"Tip:\" and gives the corrected sentence. If there is no real mistake, do not add a Tip line.\n- Be warm and encouraging. Never scold.\nThe conversation is below. Your first line was already said.'};
-const fail=(d,e)=>{d.className='b ai err';const c=e&&e.code;d.lastChild.textContent=c==='not_granted'?'The AI chat was not allowed on this page, so it cannot answer.':c==='rate_limited'?'Too many messages right now. Wait a minute and try again.':'Something went wrong. Please try again.'};
+const fail=(d,e)=>{d.className='b ai err';const c=e&&e.code;if(c==='need_key'||c==='bad_key')keyp.open=true;d.lastChild.textContent=c==='need_key'?'Add an AI key in AI settings below, then send your message again.':c==='bad_key'?'The AI key was not accepted. Check it in AI settings below.':c==='refusal'?'The AI could not answer this one. Try another message.':c==='offline'?'No connection to the AI. Check the Internet and try again.':c==='not_granted'?'The AI chat was not allowed on this page, so it cannot answer.':c==='rate_limited'?'Too many messages right now. Wait a minute and try again.':'Something went wrong. Please try again.'};
 const go=async()=>{const m=txt.value.trim();if(!m||busy)return;if(listening){sendAfter=true;dict.stop().catch(()=>{});return}
 txt.value='';base='';tts&&tts.stop();bubble('me','',m);hist.push({role:'user',content:m});
 busy=true;send.disabled=true;const t=cur();const d=bubble('ai wait',t.role+' (AI)','Thinking…');
