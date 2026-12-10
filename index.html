@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Corner</title>
+<meta name="claude:search" content="A school project website about an English Corner, where students practise speaking English with AI during breaks. It has a live AI conversation partner you can talk to by voice or text, with topics like hotel check-in, small talk and IELTS speaking, levels A1 to C1, spoken replies and feedback. It also shows the problem, the plan, photos, a practice calculator, results and a bilingual abstract, in magenta pink, light pink and slate navy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday school project, friendly and confident, made for a defence and for classmates
+   IDEA a chat with an AI partner: speech bubbles carry the page, like a conversation card on the corner's desk
+   PICTURE the hero chat window (hotel check-in role-play) beside the real photo of the trial workplace
+   COLOUR from the project poster: white and pale pink ground, magenta pink #b8477f dominant, slate navy #3b4d73 support, light pink #f3bfd7 accent
+   TYPE Open Sans 800 display + Source Sans 3 text
+   LAYOUT laptop: title band across the top, chat + photo below in two columns; phone: title, chat, photo stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141318);--ink:light-dark(#232b40,#f0eef3);--soft:light-dark(#5a5d68,#a9adbb);--red:light-dark(#b8477f,#e07fb0);--blue:light-dark(#3b4d73,#a9b8e0);--bluef:#3b4d73;--yel:#f3bfd7;--hero:light-dark(#fbeef4,#221a21);--pane:light-dark(#f8f0f4,#1d1b22);--line:light-dark(#dfe1e8,#2d303b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Open Sans",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(44px,8vw,88px);font-weight:800}
+h2{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+h3{font-size:21px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(40px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:20px;color:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:#b8477f;color:#fff;display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);height:60px}
+nav b{font-family:"Open Sans",sans-serif;font-weight:800;font-size:19px;white-space:nowrap}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav .scroll a{flex:none;text-decoration:none;padding:8px 12px;border-radius:20px;font-weight:600;font-size:15px}
+nav .scroll a:hover,nav .scroll a:focus-visible{background:rgba(255,255,255,.18);outline:none}
+.hero{background:var(--hero);color:var(--ink);padding-bottom:0}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px;margin:4px 0 32px;opacity:.95}
+.hero .meta span b{display:block;font-weight:400;opacity:.8;font-size:14px}
+.hero h1{color:var(--red)}.hero h1 span{color:var(--blue)}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:end}
+.chat{background:var(--bg);border-top:8px solid var(--bluef);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 20px 26px;box-shadow:0 -1px 0 rgba(0,0,0,.05)}
+.chat header{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--bluef);color:#fff;display:grid;place-items:center;font:800 13px "Open Sans",sans-serif}
+.msgs{display:flex;flex-direction:column;gap:10px;min-height:260px}
+.b{max-width:82%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.4}
+.b.ai{background:var(--pane);border-bottom-left-radius:4px}
+.b.me{background:var(--bluef);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.b.fb{white-space:pre-line;background:color-mix(in srgb,var(--yel) 35%,var(--bg));border-bottom-left-radius:4px}
+.b small{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+select{min-height:44px;font:16px "Source Sans 3",sans-serif;border:2px solid var(--line);border-radius:22px;padding:6px 12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.ibtn{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#voice svg path:first-child{fill:currentColor}
+#voice[aria-pressed=false] .w{opacity:.15}
+#voice[aria-pressed=false]{color:var(--soft)}
+.ibtn.go{background:var(--bluef);border-color:var(--bluef);color:#fff}
+.ibtn.mic{background:#b8477f;border-color:#b8477f;color:#fff;width:56px;height:56px}
+.ibtn.mic.on{background:#fff;color:var(--red);box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 30%,transparent)}
+.ibtn:disabled{opacity:.45;cursor:default}
+.say{display:flex;gap:8px;align-items:center;margin-top:12px}
+.say input{flex:1;min-height:48px;font:16px "Source Sans 3",sans-serif;border:2px solid var(--line);border-radius:24px;padding:8px 16px;background:var(--bg);color:var(--ink)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--line);background:none;color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+.pill:hover,.ibtn:hover:not(:disabled){border-color:var(--bluef)}
+.msgs{max-height:400px;overflow-y:auto;padding-right:4px}
+.b .lis{display:inline-flex;align-items:center;gap:4px;margin-top:4px;border:0;background:none;color:var(--blue);font:600 13px "Source Sans 3";cursor:pointer;padding:4px 0;min-height:32px}
+.b.wait{color:var(--soft);font-style:italic}
+.b.err{background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.note{font-size:13px;color:var(--soft);margin:12px 0 0}
+.photo{margin:0;position:relative;border-radius:22px 22px 0 0;border:6px solid #fff;border-bottom:0;overflow:hidden;align-self:stretch;min-height:380px;background:#000}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo figcaption{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;font-size:14px;padding:6px 12px;border-radius:14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.big{font:800 clamp(64px,11vw,132px)/.9 "Open Sans",sans-serif;letter-spacing:-.04em;color:var(--red);white-space:nowrap}
+.share{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:18px 0 8px}
+.share i{aspect-ratio:1;border-radius:50% 50% 50% 8%;background:var(--line)}
+.share i.on{background:var(--red)}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0 14px}
+.bar>span{display:block;height:100%;background:var(--red)}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.list li{background:var(--pane);border-radius:16px;padding:12px 16px}
+.list li b{display:block}
+#ai .list li{background:var(--bg)}
+.bubbles{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.bubbles li{background:var(--bluef);color:#fff;padding:10px 16px;border-radius:18px 18px 18px 4px;font-size:16px}
+.blue{background:var(--bluef);color:#fff}
+.blue .lead{color:#dfe4f2}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{background:var(--pane);border-radius:20px;padding:20px 22px}
+.blue .card{background:rgba(255,255,255,.1)}
+.card p:last-child{margin:0}
+.hyp{font:700 clamp(22px,2.6vw,30px)/1.25 "Open Sans",sans-serif;letter-spacing:-.01em;margin:0 0 28px;max-width:30ch;padding:22px 26px;background:var(--yel);color:#17181d;border-radius:24px 24px 24px 6px}
+ol.tasks{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.eq div{border:2px solid var(--line);border-radius:18px;padding:16px}
+.eq svg{width:40px;height:40px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.acts{counter-reset:a;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;list-style:none;padding:0;margin:0}
+.acts li{background:var(--pane);border-radius:16px;padding:14px 16px}
+.gallery{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}
+.gallery figure{margin:0;border-radius:18px;overflow:hidden;background:var(--pane)}
+.gallery img{width:100%;height:340px;object-fit:cover}
+.gallery figcaption{font-size:14px;color:var(--soft);padding:10px 14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:24px;background:#b8477f;color:#fff;font-weight:700;text-decoration:none}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:stretch}
+.ctrl label{display:flex;justify-content:space-between;font-weight:600;margin-top:16px}
+.ctrl output{font:800 18px "Open Sans",sans-serif;color:var(--red);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+.res{background:#b8477f;color:#fff;border-radius:24px;padding:26px;display:grid;gap:16px;align-content:center}
+.res .n{font:800 clamp(52px,8vw,96px)/.95 "Open Sans",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.res .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;border-top:1px solid rgba(255,255,255,.35);padding-top:14px}
+.res .row b{font:800 28px "Open Sans",sans-serif;display:block;white-space:nowrap}
+.sum{font-size:15px;color:var(--soft);margin-top:14px}
+button.reset{min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--line);background:none;color:var(--ink);font:600 15px "Source Sans 3";cursor:pointer;margin-top:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.three ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+.tl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tl li{border-top:6px solid var(--red);padding-top:12px}
+.tl time{font:800 20px "Open Sans",sans-serif;white-space:nowrap;color:var(--red)}
+.tl li:nth-child(even){border-color:var(--bluef)}
+.score{font:800 72px/1 "Open Sans",sans-serif;color:var(--red)}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{min-height:44px;padding:8px 20px;border-radius:22px;border:2px solid var(--bluef);background:none;color:var(--ink);font:700 15px "Source Sans 3";cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bluef);color:#fff}
+.abs p{max-width:75ch}
+footer{background:var(--bluef);color:#fff}
+footer .split{align-items:end}
+footer p{margin:0 0 .4em}
+.src{columns:2 320px;padding-left:1.2em;margin:0}
+.src li{break-inside:avoid;margin-bottom:6px}
+@media(max-width:900px){.three,.tl{grid-template-columns:minmax(0,1fr)}.tl li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 12px}.tl li h3{margin:0}.tl li p{grid-column:2}.gallery{grid-template-columns:1fr 1fr}.gallery figure:first-child{grid-column:1/-1}}
+@media(max-width:760px){.stage,.split,.calc{grid-template-columns:minmax(0,1fr)}.photo{border-radius:22px;min-height:300px;margin-bottom:24px}.chat{border-radius:22px}.hero{padding-bottom:32px}nav b{display:none}nav .scroll{margin-left:0}}
+@media(max-width:480px){.gallery{grid-template-columns:minmax(0,1fr)}.gallery img{height:300px}.share{gap:4px}.b{max-width:92%}}
+@media(prefers-reduced-motion:no-preference){.msgs .b{animation:pop .35s both}.ibtn.mic.on{animation:pulse 1.2s infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--red) 15%,transparent)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><b>English Corner</b><div class="scroll">
+<a href="#problem">Problem</a><a href="#aim">Aim</a><a href="#corner">The corner</a><a href="#ai">AI</a><a href="#photos">Photos</a><a href="#calc">Calculation</a><a href="#results">Results</a><a href="#abstract">Abstract</a></div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+<h1>English <span>Corner</span></h1>
+<p class="lead" style="color:var(--ink);max-width:46ch;font-size:clamp(18px,2vw,22px)">A quiet place at school where students practise speaking and listening with an AI partner during breaks: no tutor, no timetable, no audience.</p>
+<div class="meta">
+<span><b>Authors</b>Meruert Abdrakhmanova, Alan Raimbekov, grade 11 “V”</span>
+<span><b>Supervisor</b>K.A. Eleukeshova, English teacher</span>
+<span><b>School</b>School-Lyceum No. 79, Astana, 2026</span>
+<span><b>Section</b>Linguistics, English</span>
+</div>
+<div class="stage">
+<div class="chat" id="chat" aria-label="Live speaking practice with AI">
+<header><span class="dot">AI</span><span style="flex:1"><b style="color:var(--ink)">Try the English Corner</b><br><span id="cstat">Choose a topic and level, then speak or type</span></span>
+<button class="ibtn" id="voice" type="button" aria-pressed="true" title="Read AI replies aloud"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="sr">AI voice</span></button></header>
+<div class="ctl">
+<select id="topic" aria-label="Topic"></select>
+<select id="level" aria-label="Level"><option>A1</option><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option></select>
+<select id="speed" aria-label="Voice speed"><option value="1">Normal speed</option><option value="0.8">Slow speed</option></select>
+</div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<form class="say" id="form" autocomplete="off">
+<button class="ibtn mic" id="mic" type="button" hidden title="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="sr">Speak</span></button>
+<input id="txt" type="text" placeholder="Type your answer in English…" aria-label="Your message">
+<button class="ibtn go" id="send" type="submit" title="Send"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span class="sr">Send</span></button>
+</form>
+<div class="row2"><button class="pill" id="fbk" type="button">Get feedback</button><button class="pill" id="new" type="button">New conversation</button></div>
+<p class="note" id="cnote">AI can make mistakes in its corrections: check them with your teacher.</p>
+</div>
+<figure class="photo"><img src="img/practice-2.jpg" alt="A student practising speaking with AI at a laptop with a microphone"><figcaption>Trial workplace, author's photo</figcaption></figure>
+</div>
+</div></header>
+
+<section class="band" id="problem"><div class="wrap split">
+<div>
+<h2>In a lesson, each student speaks for about 30 seconds</h2>
+<p class="lead">If 20 students share 10 minutes of speaking time, each of them gets about 30 seconds. Some may not say a single sentence in English during the whole lesson.</p>
+<div class="big">0:30</div>
+<div class="share" aria-label="20 students, one of them highlighted">
+<i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="note" style="margin-bottom:18px">One student's share of a class of 20.</p>
+<div style="font-weight:600">One student's speaking share of a 10-minute block</div>
+<div class="bar"><span style="width:5%"></span></div>
+<p>Speaking is a skill, and it grows only with practice. A student may know hundreds of words and every rule of the Present Perfect, but in a real conversation the words do not come quickly.</p>
+</div>
+<div>
+<h3>Why students speak so little</h3>
+<ul class="list">
+<li><b>The class is big.</b>Twenty students share ten minutes.</li>
+<li><b>The lesson is short.</b>Grammar, vocabulary, reading, listening and writing all need time too.</li>
+<li><b>Levels are different.</b>A task that is easy for one student is too hard for another.</li>
+<li><b>Students fear mistakes.</b>Nobody wants to be corrected in front of the whole class.</li>
+<li><b>There is no partner at home.</b>Often nobody in the family speaks English.</li>
+</ul>
+<h3 style="margin-top:28px">The psychological barrier</h3>
+<ul class="bubbles">
+<li>“What will my classmates think?”</li><li>Embarrassed after a mistake</li><li>Nervous with no time to prepare</li><li>Forgetting a simple word</li><li>Grammar matters more than the message</li><li>Fast speech and unfamiliar accents</li>
+</ul>
+<p style="margin-top:18px">In class a recording is played once or twice. With AI a student can ask it to repeat, slow down or explain a word, and nobody else hears the answers.</p>
+</div>
+</div></section>
+
+<section class="band blue" id="aim"><div class="wrap">
+<h2>Aim and hypothesis</h2>
+<p class="hyp">If students come to the English Corner three times a week and talk to AI where classmates cannot hear them, they will speak English more often and be less afraid of mistakes.</p>
+<div class="cards">
+<div class="card"><h3>Aim</h3><p>To design an English Corner for our school: decide what equipment it needs, what students will do there and how AI will help them, and estimate how much extra speaking practice it can give.</p></div>
+<div class="card"><h3>Tasks</h3><ol class="tasks"><li>Find out why students speak so little English at school.</li><li>Plan the corner: equipment, place, rules and time of use.</li><li>Choose AI tasks: dialogues, role-plays, IELTS questions, listening.</li><li>Try the corner with students and count the extra practice.</li></ol></div>
+<div class="card"><h3>Novelty</h3><p>An English club needs a teacher, a fixed time and a group. In the English Corner the partner is AI, so a student can come alone during a break, choose a topic and start talking. It is free, and nobody else is listening.</p></div>
+<div class="card"><h3>Expected result</h3><p>A ready plan that any school can repeat: a list of equipment, a set of tasks for AI and simple rules for students.</p><p style="margin-top:10px;font-size:15px;opacity:.85">Methods: literature review, problem analysis, design, experiment and observation, calculation.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="corner"><div class="wrap">
+<h2>What is the English Corner?</h2>
+<p class="lead">A small, tidy area, not a whole classroom. Students choose a topic for their level and practise through short dialogues and listening tasks, alone or in pairs.</p>
+<div class="eq">
+<div><svg viewBox="0 0 40 40"><rect x="6" y="9" width="28" height="18" rx="2"/><path d="M3 31h34"/></svg><h3>Laptop or tablet</h3>To use learning tools.</div>
+<div><svg viewBox="0 0 40 40"><path d="M6 16a20 20 0 0 1 28 0M11 21a13 13 0 0 1 18 0M16 26a6 6 0 0 1 8 0"/><circle cx="20" cy="31" r="1.5"/></svg><h3>Stable Internet</h3>For online AI and resources.</div>
+<div><svg viewBox="0 0 40 40"><path d="M8 24v-4a12 12 0 0 1 24 0v4"/><rect x="5" y="23" width="7" height="10" rx="2"/><rect x="28" y="23" width="7" height="10" rx="2"/></svg><h3>Headphones</h3>Less noise and a private conversation.</div>
+<div><svg viewBox="0 0 40 40"><rect x="15" y="5" width="10" height="18" rx="5"/><path d="M10 19a10 10 0 0 0 20 0M20 29v6M14 35h12"/></svg><h3>Microphone</h3>For speaking and pronunciation.</div>
+<div><svg viewBox="0 0 40 40"><path d="M4 17h32M8 17v16M32 17v16M14 10h12v7"/></svg><h3>Desk and chair</h3>For focused work.</div>
+<div><svg viewBox="0 0 40 40"><rect x="9" y="5" width="22" height="30" rx="2"/><path d="M14 13h12M14 19h12M14 25h8"/></svg><h3>Instructions</h3>How to start a session.</div>
+</div>
+<p style="margin-top:22px">Place the equipment so students can work without disturbing lessons. With several devices, small partitions or space between workplaces reduce noise.</p>
+<h3 style="margin-top:34px">Seven kinds of activity, levels A1 to C1</h3>
+<ul class="acts">
+<li><b>Small talk</b> about hobbies, school, friends, travel and plans.</li>
+<li><b>Role-plays:</b> ordering food, asking for directions, booking appointments, job interviews.</li>
+<li><b>Discussions</b> on education, technology, the environment and society.</li>
+<li><b>IELTS-style speaking,</b> Part 1 and Part 2 questions.</li>
+<li><b>Listening:</b> short recordings with questions on the main idea and key details.</li>
+<li><b>Vocabulary</b> practice on topics covered in class.</li>
+<li><b>Listen and respond:</b> hear a question or situation, then answer aloud.</li>
+</ul>
+</div></section>
+
+<section class="band" id="ai" style="background:var(--pane)"><div class="wrap split">
+<div>
+<h2>AI is the conversation partner, the teacher still assesses</h2>
+<p>A student states their level (A1, A2, B1, B2 or C1) and asks the AI to use suitable vocabulary and grammar. One system becomes a conversation partner, a vocabulary tool and a self-assessment assistant.</p>
+<ul class="bubbles" style="margin-bottom:18px">
+<li>Holds a dialogue on a topic</li><li>Asks follow-up questions</li><li>Explains words simply</li><li>Corrects common errors</li><li>Plays real-life situations</li><li>Picks questions for the level</li><li>Gives brief feedback</li>
+</ul>
+<p><b>Limit:</b> AI sometimes makes mistakes in its corrections, so feedback should be checked. The final evaluation of progress stays with the teacher.</p>
+</div>
+<div>
+<h3>A 15-minute session in a 20-minute break</h3>
+<ul class="list">
+<li><b>Travel.</b>The AI is a hotel receptionist. The student checks in, asks about the room and facilities, then deals with a problem with the room.</li>
+<li><b>School discussion.</b>“What subject do you enjoy most?” “What would you change about your school?” The AI keeps asking follow-up questions, so it feels like a real conversation.</li>
+<li><b>Exam preparation.</b>IELTS Part 1 or Part 2 questions, then feedback on grammar, pronunciation and fluency. Extra practice, not a replacement for exam preparation.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="photos"><div class="wrap">
+<h2>The trial workplace</h2>
+<p class="lead">We set up a real workplace and recorded students talking to AI, so the project shows a working example, not only an idea.</p>
+<div class="gallery">
+<figure><img src="img/corner.jpg" alt="Four views of students at laptops with microphones in a classroom"><figcaption>Picture 1. Workplaces in the English Corner</figcaption></figure>
+<figure><img src="img/practice-1.jpg" alt="A student speaking to AI at a laptop with a microphone"><figcaption>Picture 2. Practising speaking with AI</figcaption></figure>
+<figure><img src="img/practice-2.jpg" alt="A student using a microphone and laptop at a desk"><figcaption>Picture 2. Practising speaking with AI</figcaption></figure>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:26px">
+<a class="btn" href="https://drive.google.com/drive/folders/1Y8gIFkZn8-K1nrI8QBp6Jv6QB_gcXkGa" target="_blank" rel="noopener">Watch the session videos ↗</a>
+<p style="margin:0;max-width:60ch">The videos show a conversation prompt, the AI's questions and the student's answers: AI keeps the conversation going, asks follow-up questions and gives feedback.</p>
+</div>
+</div></section>
+
+<section class="band" id="calc" style="background:var(--pane)"><div class="wrap">
+<h2>Three 15-minute sessions a week give about 3 extra hours a month</h2>
+<p class="lead">Move the sliders to see how much practice the corner can add. This is an estimate, not a measured result: it depends on students, devices, schedule and participation.</p>
+<div class="calc">
+<div class="ctrl">
+<label for="ses">Sessions per week <output id="oses"></output></label><input type="range" id="ses" min="1" max="5" value="3">
+<label for="mins">Minutes per session <output id="omin"></output></label><input type="range" id="mins" min="5" max="20" step="5" value="15">
+<label for="stu">Students using the corner <output id="ostu"></output></label><input type="range" id="stu" min="1" max="30" value="10">
+<p class="sum" id="sum"></p>
+<button class="reset" id="rst" type="button">Back to the project's example</button>
+</div>
+<div class="res" aria-live="polite">
+<div><div style="font-weight:600">Extra speaking practice per student, per month</div><div class="n" id="month"></div></div>
+<div class="row">
+<div><b id="week"></b>per student, per week</div>
+<div><b id="group"></b>student-hours per week for the group</div>
+<div><b id="x"></b>times a student's share of a lesson, in one session</div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+<h2>Results: the hypothesis is partly confirmed</h2>
+<p class="lead">The trial showed that AI keeps a conversation going, asks follow-up questions and gives feedback. Students' confidence was not measured yet, and the 3 hours a month is a calculation, not a measurement.</p>
+<div class="three">
+<div class="card"><h3>Advantages</h3><ul><li>Extra speaking practice without changing lessons.</li><li>Works for different English levels.</li><li>Private practice that can be repeated.</li><li>Immediate conversational interaction.</li><li>Everyday English and exam preparation.</li><li>A session fits into a long break.</li></ul></div>
+<div class="card"><h3>Possible problems</h3><ul><li>Laptops, headphones and microphones cost money; Internet must be stable.</li><li>Rules are needed: the device is only for English.</li><li>AI corrections can be wrong and should be checked.</li><li>Not everyone knows how to talk to AI: put an instruction on the desk.</li><li>Two or three speakers at once get noisy.</li><li>Someone must look after the equipment: a teacher or a student on duty.</li></ul></div>
+<div class="card" style="background:var(--yel);color:#17181d"><h3>Solution: start small</h3><p>One laptop and one microphone in a quiet corner are enough for a first try. After a month, ask students what worked and what did not, and only then buy more equipment.</p></div>
+</div>
+<h3 style="margin-top:40px">Conclusions</h3>
+<ul class="list" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
+<li>Lessons do not give each student enough time to speak; the corner adds that time without changing lessons.</li>
+<li>One laptop and one microphone in a quiet place are enough to start; no tutor is needed.</li>
+<li>A 15-minute session fits a long break; three a week give about 3 extra hours a month.</li>
+<li>AI is a supporting tool: its corrections are checked, the teacher gives the final assessment.</li>
+</ul>
+<div class="split" style="margin-top:40px">
+<div>
+<h3>Next steps</h3>
+<ul class="bubbles">
+<li>Another laptop if there is a queue</li><li>Topic cards for A2, B1, B2</li><li>Weekly challenge: 5 minutes about your weekend</li><li>Phrases of the week board</li><li>Booking sheet on the door</li><li>Pair sessions once a week</li><li>Anonymous survey: was it useful?</li><li>Topics matching the textbook unit</li>
+</ul>
+<p style="margin-top:18px">In the long run the corner can become a normal part of school life, like the library: a place to prepare for IELTS, get ready for an interview or just talk about your day.</p>
+</div>
+<div class="card">
+<h3>Self-assessment</h3>
+<div class="score">8/10</div>
+<p><b>Went best:</b> a real trial workplace with videos of students talking to AI.</p>
+<p><b>Would do differently:</b> survey students before and after a month of using the corner, to measure whether they really speak more and feel more confident.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--pane)"><div class="wrap">
+<h2>How the work went</h2>
+<ol class="tl">
+<li><time>20.02.26</time><h3>Preparatory</h3><p>Topic, problem (about 30 seconds per student per lesson), aim, 4 tasks and the hypothesis.</p></li>
+<li><time>25.02.26</time><h3>Research</h3><p>British Council, Cambridge English, UNESCO, CEFR, OpenAI; 5 reasons and 6 barriers described.</p></li>
+<li><time>03.03.26</time><h3>Practical</h3><p>Plan of the corner, 7 activity types for A1 to C1, trial workplace, photos and videos.</p></li>
+<li><time>10.04.26</time><h3>Analytical</h3><p>Practice calculation, 6 advantages and 6 problems, conclusions.</p></li>
+<li><time>12.05.26</time><h3>Final</h3><p>Paper and abstract in English and Russian, 8 development ideas, preparing the defence.</p></li>
+</ol>
+</div></section>
+
+<section class="band abs" id="abstract"><div class="wrap">
+<h2>Abstract</h2>
+<div class="tabs" role="tablist"><button role="tab" id="t-en" aria-selected="true" type="button">English</button><button role="tab" id="t-ru" aria-selected="false" type="button">Русский</button></div>
+<div id="p-en" lang="en">
+<p>In a regular English lesson, speaking time is shared by the whole class: if 20 students share 10 minutes, each gets about 30 seconds. Many students also stay silent because they are afraid of making mistakes in front of classmates. I suggest an “English Corner”, a place at school where students can practise speaking and listening on their own or in pairs, talking to an AI program such as ChatGPT.</p>
+<p>My hypothesis is that if students can practise with AI regularly, in a quiet place and without an audience, they will speak more and feel more confident.</p>
+<p>First, I described why students get too little speaking practice. Then I planned the corner: a laptop or tablet, headphones, a microphone and Internet access. I chose AI tasks for levels A1–C1: small talk, role-plays (for example, a hotel check-in), IELTS Part 1 and Part 2 questions, and listening tasks. I set up a trial workplace, took photos and recorded videos of students talking to AI.</p>
+<p>My calculation shows that three 15-minute sessions a week give one student about 3 extra hours of speaking practice per month. The corner does not require private tutors and can use existing school equipment.</p>
+</div>
+<div id="p-ru" lang="ru" hidden>
+<p>На обычном уроке английского время для устной речи делится на весь класс: если 20 учеников делят 10 минут, каждому достается около 30 секунд. Многие молчат, потому что боятся ошибиться перед одноклассниками. В проекте я предлагаю «English Corner» — место в школе, где ученики могут самостоятельно или в парах тренировать речь и аудирование, а собеседником выступает программа с ИИ, например ChatGPT.</p>
+<p>Моя гипотеза: если ученики смогут регулярно заниматься с ИИ в тихом месте без слушателей, они будут больше говорить и станут увереннее.</p>
+<p>Сначала я описал, почему ученикам не хватает устной практики. Затем спланировал уголок: ноутбук или планшет, наушники, микрофон и Интернет. Подобрал задания с ИИ для уровней A1–C1: беседы на бытовые темы, ролевые ситуации (например, заселение в отель), вопросы IELTS Part 1 и Part 2, задания на аудирование. Я оборудовал пробное рабочее место, сделал фотографии и записал видео, как ученики разговаривают с ИИ.</p>
+<p>Расчет показывает: три занятия по 15 минут в неделю дают одному ученику около 3 дополнительных часов устной практики в месяц. Уголку не нужны репетиторы, и начать можно с оборудованием, которое уже есть в школе.</p>
+</div>
+<h3 style="margin-top:34px">Sources</h3>
+<ol class="src">
+<li>British Council. TeachingEnglish: resources for English language teaching and learning.</li>
+<li>Cambridge English. Resources for learners and teachers of English.</li>
+<li>UNESCO. Guidance and publications on artificial intelligence in education.</li>
+<li>Council of Europe. Common European Framework of Reference for Languages (CEFR).</li>
+<li>OpenAI. Information and documentation about ChatGPT and AI-assisted learning.</li>
+<li>School English textbooks and classroom materials, 2025–2026 academic year.</li>
+</ol>
+</div></section>
+
+<footer class="band"><div class="wrap split">
+<div><h2 style="color:var(--yel)">English improves through active use.</h2><p>The corner gives students more chances to use the language, make mistakes, learn from them and keep speaking.</p></div>
+<div><p><b>School-Lyceum No. 79</b>, Akimat of Astana</p><p>Authors: Meruert Abdrakhmanova, Alan Raimbekov, 11 “V”</p><p>Supervisor: K.A. Eleukeshova, English teacher</p><p>Astana, 2026 · <a href="#top">Back to top</a></p></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ses=$('ses'),min=$('mins'),stu=$('stu');
+const fmtH=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?h+' h '+r+' min':h+' h'):r+' min'};
+const upd=()=>{
+const s=+ses.value,m=+min.value,n=+stu.value,wk=s*m,mo=wk*4,grp=wk*n;
+$('oses').textContent=s;$('omin').textContent=m+' min';$('ostu').textContent=n;
+$('month').textContent=fmtH(mo);$('week').textContent=fmtH(wk);
+$('group').textContent=(Math.round(grp/6)/10).toString();
+$('x').textContent='×'+(m*60/30);
+$('sum').textContent=s+' × '+m+' min = '+wk+' min a week; '+wk+' × 4 weeks = '+mo+' min a month. '+n+' students × '+wk+' min = '+grp+' student-minutes a week.';
+};
+[ses,min,stu].forEach(e=>e.addEventListener('input',upd));
+$('rst').addEventListener('click',()=>{ses.value=3;min.value=15;stu.value=10;upd()});
+upd();
+const tab=l=>{const ru=l==='ru';$('t-ru').setAttribute('aria-selected',ru);$('t-en').setAttribute('aria-selected',!ru);$('p-ru').hidden=!ru;$('p-en').hidden=ru};
+$('t-en').addEventListener('click',()=>tab('en'));$('t-ru').addEventListener('click',()=>tab('ru'));
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const T=[
+{id:'small',name:'Small talk',role:'Friend',desc:'a friendly chat between two school friends about hobbies, school, friends, travel and plans',hi:'Hi! How was your day at school today?'},
+{id:'hotel',name:'Role-play: hotel check-in',role:'Receptionist',desc:'a hotel check-in. You are the receptionist at the Riverside Hotel. After a few turns, the student finds a problem with the room (for example, the air conditioner does not work) and must solve it with you',hi:'Good afternoon! Welcome to the Riverside Hotel. Do you have a reservation?'},
+{id:'cafe',name:'Role-play: ordering food',role:'Waiter',desc:'ordering food and drinks in a café. You are the waiter',hi:'Hello! Here is the menu. What would you like to drink?'},
+{id:'dir',name:'Role-play: asking for directions',role:'Passer-by',desc:'a tourist asking for directions in a city. You are a helpful local person',hi:'Hi there! You look a bit lost. Can I help you?'},
+{id:'job',name:'Role-play: job interview',role:'Interviewer',desc:'a job interview for a summer job at a café or a camp. You are the interviewer',hi:'Good morning, please have a seat. Could you tell me a little about yourself?'},
+{id:'school',name:'Discussion: our school',role:'Partner',desc:'a discussion about school life: favourite subjects, teachers, what the student would change about the school',hi:'What subject do you enjoy most, and why?'},
+{id:'world',name:'Discussion: technology and the environment',role:'Partner',desc:'a discussion about technology, the environment and society, asking for the student’s opinion with reasons and examples',hi:'Do you think young people spend too much time on their phones? Why or why not?'},
+{id:'i1',name:'IELTS Speaking Part 1',role:'Examiner',desc:'IELTS Speaking Part 1. You are the examiner. Ask short questions on familiar topics (home, studies, hobbies, food, weekends), one at a time, changing topic every 3 or 4 questions',hi:'Good morning. Let’s talk about where you live. Do you live in a house or an apartment?'},
+{id:'i2',name:'IELTS Speaking Part 2',role:'Examiner',desc:'IELTS Speaking Part 2. You are the examiner. The student speaks about the cue card for one to two minutes. Then ask one or two short Part 3 style follow-up questions on the same theme',hi:'Here is your topic. Describe a teacher who has influenced you. You should say: who this teacher is, what subject they taught, what they were like, and explain why they influenced you. Take a minute to think, then speak for one to two minutes.'}
+];
+const msgs=$('msgs'),txt=$('txt'),topic=$('topic'),level=$('level'),speed=$('speed'),voice=$('voice'),mic=$('mic'),send=$('send'),fbk=$('fbk'),cstat=$('cstat'),cnote=$('cnote');
+topic.innerHTML=T.map((t,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+t.name+'</option>').join('');
+let hist=[],busy=false,ai=null,tts=null,dict=null,listening=false,base='',sendAfter=false,ctrl=null;
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const sp=use('sample');
+const webTts=()=>{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return null;
+const pick=()=>{const v=ss.getVoices().filter(x=>/^en[-_]/i.test(x.lang));return v.find(x=>/en[-_](GB|US)/i.test(x.lang))||v[0]||null};
+return {web:true,speak:(text,o)=>new Promise((res,rej)=>{try{ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';const v=pick();if(v)u.voice=v;u.rate=(o&&o.rate)||1;u.onend=res;u.onerror=e=>rej({code:e.error||'error'});ss.speak(u)}catch(e){rej(e)}}),stop:()=>{try{ss.cancel()}catch(e){}}}};
+use('tts').then(t=>{tts=t||webTts();if(!tts)voice.hidden=true});
+use('dictation').then(d=>{dict=d;if(!d){cnote.textContent='To speak on a phone: tap the text box, then the microphone key on your keyboard (switch the keyboard to English first). AI can make mistakes in its corrections: check them with your teacher.';txt.placeholder='Speak with the keyboard mic or type…';return}
+mic.hidden=false;
+d.onPartial(({text})=>{txt.value=(base+' '+text).trim()});
+d.onFinal(({text})=>{base=(base+' '+text).trim();txt.value=base});
+d.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening);mic.title=listening?'Stop and send':'Speak';cstat.textContent=listening?'Listening… tap the red button again to send':'Choose a topic and level, then speak or type';if(!listening&&sendAfter){sendAfter=false;if(txt.value.trim())go()}})});
+const cur=()=>T[+topic.value];
+const bubble=(cls,who,text)=>{const d=document.createElement('div');d.className='b '+cls;if(who){const s=document.createElement('small');s.textContent=who;d.append(s)}const p=document.createElement('span');p.textContent=text;d.append(p);msgs.append(d);msgs.scrollTop=msgs.scrollHeight;return d};
+const listenBtn=(d,text)=>{const b=document.createElement('button');b.type='button';b.className='lis';b.textContent='▶ Listen';b.addEventListener('click',()=>say(text,true));d.append(document.createElement('br'),b)};
+const say=(text,force)=>{if(!tts||(!force&&voice.getAttribute('aria-pressed')!=='true'))return;tts.speak(text,{rate:+speed.value}).catch(e=>{if(e&&e.code==='not_granted'){voice.hidden=true;tts=null}})};
+const reset=()=>{if(ctrl)ctrl.abort();tts&&tts.stop();msgs.innerHTML='';const t=cur();hist=[{role:'assistant',content:t.hi}];listenBtn(bubble('ai',t.role+' (AI)',t.hi),t.hi);txt.value='';base=''};
+const rules=()=>{const t=cur(),l=level.value;return 'You are a speaking partner for a school student in the English Corner, a quiet place at school where students practise spoken English with AI.\nScenario: '+t.desc+'.\nYour role: '+t.role+'.\nThe student’s English level is '+l+' (CEFR). Use vocabulary and grammar suitable for '+l+(l<'B1'?': very short, simple sentences and common words.':'.')+'\nRules:\n- Reply in English only, like spoken conversation: 1 to 3 short sentences, no lists, no markdown, no emoji.\n- Stay in your role and the scenario. Keep the conversation going with one question at a time.\n- If the student asks what a word means, or writes in Russian or Kazakh, explain simply in English and continue.\n- The student’s messages may come from speech recognition, so ignore punctuation, capital letters and small recognition slips.\n- If the student’s last message has a clear grammar or vocabulary mistake, add one last line that starts with \"Tip:\" and gives the corrected sentence. If there is no real mistake, do not add a Tip line.\n- Be warm and encouraging. Never scold.\nThe conversation is below. Your first line was already said.'};
+const fail=(d,e)=>{d.className='b ai err';const c=e&&e.code;d.lastChild.textContent=c==='not_granted'?'The AI chat was not allowed on this page, so it cannot answer.':c==='rate_limited'?'Too many messages right now. Wait a minute and try again.':'Something went wrong. Please try again.'};
+const go=async()=>{const m=txt.value.trim();if(!m||busy)return;if(listening){sendAfter=true;dict.stop().catch(()=>{});return}
+txt.value='';base='';tts&&tts.stop();bubble('me','',m);hist.push({role:'user',content:m});
+busy=true;send.disabled=true;const t=cur();const d=bubble('ai wait',t.role+' (AI)','Thinking…');
+ai=await sp;if(!ai){d.className='b ai err';d.lastChild.textContent='The live AI partner works when this page is opened in Claude.';busy=false;send.disabled=false;return}
+const h=hist.slice(-24);if(h[0].role!=='user')h.unshift({role:'user',content:'(start)'});
+const input=[{role:'user',content:rules()},{role:'assistant',content:'Understood. I will stay in role.'},...h];
+ctrl=new AbortController();
+try{const r=await ai(input,{cache:false,signal:ctrl.signal,onText:({text})=>{d.className='b ai';d.lastChild.textContent=text.replace(/\n*Tip:[\s\S]*$/,'');msgs.scrollTop=msgs.scrollHeight}});
+const full=(r.text||'').trim(),mt=full.match(/\n*\s*Tip:\s*([\s\S]+)$/),main=full.replace(/\n*\s*Tip:[\s\S]*$/,'').trim()||full;
+d.className='b ai';d.lastChild.textContent=main;listenBtn(d,main);hist.push({role:'assistant',content:full});
+if(mt)bubble('fb','Tip',mt[1].trim());say(main)}
+catch(e){if(e&&e.name==='AbortError')d.remove();else{fail(d,e);hist.pop()}}
+busy=false;send.disabled=false;msgs.scrollTop=msgs.scrollHeight};
+const unlock=()=>{if(tts&&tts.web&&!unlock.done){unlock.done=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}};
+$('form').addEventListener('submit',e=>{e.preventDefault();unlock();go()});
+mic.addEventListener('click',()=>{if(!dict)return;if(listening){sendAfter=true;dict.stop().catch(()=>{});return}
+tts&&tts.stop();base=txt.value.trim();dict.start().catch(e=>{if(e&&e.code==='not_granted'){mic.hidden=true;cnote.textContent='Microphone access was not allowed, so type your answers instead.'}})});
+voice.addEventListener('click',()=>{const on=voice.getAttribute('aria-pressed')!=='true';voice.setAttribute('aria-pressed',on);if(!on&&tts)tts.stop()});
+topic.addEventListener('change',reset);$('new').addEventListener('click',reset);
+fbk.addEventListener('click',async()=>{if(busy)return;if(!hist.some(x=>x.role==='user')){bubble('fb','Feedback','Say a few sentences first, then ask for feedback.');return}
+busy=true;fbk.disabled=true;const d=bubble('fb wait','Feedback','Reading your conversation…');ai=await sp;
+if(!ai){d.lastChild.textContent='Feedback works when this page is opened in Claude.';busy=false;fbk.disabled=false;return}
+const tr=hist.map(x=>(x.role==='user'?'Student: ':'AI: ')+x.content.replace(/\n*Tip:[\s\S]*$/,'')).join('\n');
+try{const r=await ai('A school student (English level '+level.value+') practised speaking in this scenario: '+cur().desc+'.\n\nConversation:\n'+tr+'\n\nWrite short, kind feedback for the student in simple English suitable for '+level.value+'. Plain text, no markdown, under 90 words, exactly these three lines:\nWell done: one specific thing they did well.\nFix: up to 3 of their mistakes as \"wrong → right\", separated by semicolons, or \"no big mistakes\".\nUseful phrases: 2 or 3 phrases for this situation.',{cache:false,onText:({text})=>{d.className='b fb';d.lastChild.textContent=text;msgs.scrollTop=msgs.scrollHeight}});
+d.className='b fb';d.lastChild.textContent=(r.text||'').trim()}catch(e){fail(d,e)}
+busy=false;fbk.disabled=false});
+reset();
+}
+</script>
+</body>
+</html>
