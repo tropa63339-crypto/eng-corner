@@ -413,7 +413,7 @@ const msgs=$('msgs'),txt=$('txt'),topic=$('topic'),level=$('level'),speed=$('spe
 topic.innerHTML=T.map((t,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+t.name+'</option>').join('');
 let hist=[],busy=false,ai=null,tts=null,dict=null,listening=false,base='',sendAfter=false,ctrl=null;
 const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-const EC_CONFIG={proxyUrl:''};
+const EC_CONFIG={proxyUrl:'https://eng-corner.tropa63339.workers.dev'};
 const inClaude=!!(window.claude&&window.claude.use);
 const KEY='ec-anthropic-key';
 const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
