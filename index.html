@@ -76,6 +76,13 @@ select{min-height:44px;font:16px "Source Sans 3",sans-serif;border:2px solid var
 .note{font-size:13px;color:var(--soft);margin:12px 0 0}
 .photo{margin:0;position:relative;border-radius:22px 22px 0 0;border:6px solid #fff;border-bottom:0;overflow:hidden;align-self:stretch;min-height:380px;background:#000}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo img{opacity:0;transition:opacity .9s ease}
+.photo img.on{opacity:1}
+.dots{position:absolute;right:12px;bottom:12px;display:flex;gap:2px;background:rgba(0,0,0,.45);border-radius:20px;padding:2px 6px}
+.dots button{width:28px;height:28px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55);transition:background .3s,transform .3s}
+.dots button[aria-current=true]::after{background:#fff;transform:scale(1.25)}
+@media(prefers-reduced-motion:reduce){.photo img{transition:none}}
 .photo figcaption{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;font-size:14px;padding:6px 12px;border-radius:14px}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .big{font:800 clamp(64px,11vw,132px)/.9 "Open Sans",sans-serif;letter-spacing:-.04em;color:var(--red);white-space:nowrap}
@@ -178,7 +185,13 @@ footer p{margin:0 0 .4em}
 <p class="note" id="kstat"></p></details>
 <p class="note" id="cnote">AI can make mistakes in its corrections: check them with your teacher.</p>
 </div>
-<figure class="photo"><img src="img/practice-2.jpg" alt="A student practising speaking with AI at a laptop with a microphone"><figcaption>Trial workplace, author's photo</figcaption></figure>
+<figure class="photo" id="slides" aria-roledescription="carousel" aria-label="Photos from the trial workplace">
+<img class="on" src="img/practice-2.jpg" alt="A student practising speaking with AI at a laptop with a microphone">
+<img src="img/practice-1.jpg" alt="A student speaking to AI at a laptop with a microphone">
+<img src="img/corner.jpg" alt="Four views of students at laptops with microphones in a classroom">
+<figcaption>Trial workplace, author's photo</figcaption>
+<div class="dots" role="group" aria-label="Choose photo"><button type="button" aria-label="Photo 1" aria-current="true"></button><button type="button" aria-label="Photo 2"></button><button type="button" aria-label="Photo 3"></button></div>
+</figure>
 </div>
 </div></header>
 
@@ -491,6 +504,18 @@ try{const r=await ai('A school student (English level '+level.value+') practised
 d.className='b fb';d.lastChild.textContent=(r.text||'').trim()}catch(e){fail(d,e)}
 busy=false;fbk.disabled=false});
 reset();
+}
+</script>
+<script>
+{
+const box=document.getElementById('slides');
+if(box){const imgs=[...box.querySelectorAll('img')],dots=[...box.querySelectorAll('.dots button')];let i=0,t=null;
+const show=n=>{i=(n+imgs.length)%imgs.length;imgs.forEach((im,k)=>im.classList.toggle('on',k===i));dots.forEach((d,k)=>d.setAttribute('aria-current',k===i))};
+const play=()=>{clearInterval(t);t=setInterval(()=>show(i+1),4500)};
+dots.forEach((d,k)=>d.addEventListener('click',()=>{show(k);play()}));
+box.addEventListener('mouseenter',()=>clearInterval(t));box.addEventListener('mouseleave',play);
+document.addEventListener('visibilitychange',()=>{document.hidden?clearInterval(t):play()});
+play();}
 }
 </script>
 </body>
