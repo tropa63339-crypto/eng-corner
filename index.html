@@ -511,7 +511,7 @@ reset();
 const box=document.getElementById('slides');
 if(box){const imgs=[...box.querySelectorAll('img')],dots=[...box.querySelectorAll('.dots button')];let i=0,t=null;
 const show=n=>{i=(n+imgs.length)%imgs.length;imgs.forEach((im,k)=>im.classList.toggle('on',k===i));dots.forEach((d,k)=>d.setAttribute('aria-current',k===i))};
-const play=()=>{clearInterval(t);t=setInterval(()=>show(i+1),4500)};
+const play=()=>{clearInterval(t);t=setInterval(()=>show(i+1),5000)};
 dots.forEach((d,k)=>d.addEventListener('click',()=>{show(k);play()}));
 box.addEventListener('mouseenter',()=>clearInterval(t));box.addEventListener('mouseleave',play);
 document.addEventListener('visibilitychange',()=>{document.hidden?clearInterval(t):play()});
